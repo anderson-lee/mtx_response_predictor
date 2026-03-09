@@ -119,8 +119,6 @@ def train_multimodal():
     pathways = gse_data.get("pathway_activities")
     tf_acts = gse_data.get("tf_activities")
     response_gse = gse_data["response"]
-
-    print(lipid_data)
     
     lipid_individual = lipid_data["lipid_individual"]
     lipid_classes = lipid_data["lipid_classes"]
