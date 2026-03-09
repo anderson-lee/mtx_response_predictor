@@ -23,7 +23,7 @@ bio_image = (
         "anndata==0.10.5",
         "GEOparse==2.0.4",
         "pydeseq2==0.4.8",
-        "decoupler==1.6.0",
+        "decoupler==1.4.0",
         "liana==1.2.0",
         
         # ML / DL
@@ -39,11 +39,12 @@ bio_image = (
         
         # Data handling
         "pandas==2.2.0",
-        "numpy==1.26.4",
+        "numpy==1.23.5",
         "scipy==1.12.0",
         "h5py==3.10.0",
         "requests",
         "openpyxl",
+        "omnipath",
         
         # Visualization
         "matplotlib==3.8.3",
@@ -95,10 +96,7 @@ def preprocess_gse93272():
     # ---- Parse response labels ----
     # Going to use sdai.
     
-    response_col = 'sdai'
-    
-    print(f"Using response column: {response_col}")
-    
+    response_col = 'sdai'    
 
     # Clean the Nan stuff
     meta[response_col] = pd.to_numeric(meta[response_col], errors='coerce')
@@ -108,8 +106,6 @@ def preprocess_gse93272():
     # Define threshold as a responder.
     threshold = 11.0
     meta.loc[:, "response_binary"] = (meta[response_col] <= 11.0).astype(int)
-
-    print(f"Response distribution:\n{meta['response_binary'].value_counts()}")
     
     # ---- Normalize expression ----
     expr_T = expr.T  # samples x genes
@@ -134,6 +130,7 @@ def preprocess_gse93272():
         index=expr_norm.index,
         columns=expr_norm.columns
     )
+
     
     # ---- Compute pathway activities using decoupler/PROGENy ----
     print("Computing pathway activities...")
@@ -161,8 +158,9 @@ def preprocess_gse93272():
     # ---- Compute transcription factor activities ----
     print("Computing TF activities...")
     try:
+        import decoupler as dc
         dorothea = dc.get_dorothea(organism='human', levels=['A', 'B', 'C'])
-        tf_acts = dc.run_mlm(
+        tf_acts = dc.run_ulm(
             mat=expr_scaled,
             net=dorothea,
             source='source',
@@ -518,7 +516,7 @@ def main():
 
     # jobs = [preprocess_gse93272, preprocess_lipidomics, compute_cell_signatures]
 
-    jobs = [compute_cell_signatures]
+    jobs = [preprocess_gse93272]
 
     for job in jobs:
         job.remote()

@@ -110,6 +110,8 @@ def train_multimodal():
     # For the hackathon, we'll create a combined dataset with
     # simulated overlap and handle missing modalities
 
+    print(lipid_data)
+
     
     transcriptomics = gse_data["expression_selected"]
     cell_scores = gse_data.get("cell_scores", deconv_data["cell_scores"])
@@ -117,6 +119,8 @@ def train_multimodal():
     pathways = gse_data.get("pathway_activities")
     tf_acts = gse_data.get("tf_activities")
     response_gse = gse_data["response"]
+
+    print(lipid_data)
     
     lipid_individual = lipid_data["lipid_individual"]
     lipid_classes = lipid_data["lipid_classes"]
